@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Indian Minecraft eSports Hub - A player stats tracking app with purple/black theme. Features player search, stats display (wins/losses/matches), rankings, admin panel with secret code access, player profiles with pfp/bio/gamemode, advanced filters, and comprehensive stats tracking.",
+  "architectural_notes": [
+    "App name: Indian Minecraft eSports Hub; theme: purple and black",
+    "Default admin secret code: 20141560 (configurable via admin settings)",
+    "Pre-registered admin: username=Seaperplayz, password=20252158, full access"
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "imageRequirements": "## Required Images\n- Pixel-art Minecraft creeper face fused with Indian tricolor stripe accent on a deep black background, with glowing purple 'IMEH' text in pixel font below it (app-logo.dim_256x256.png)\n- Dark Minecraft-style blocky landscape silhouette — mountains, trees, and a castle — under a deep purple glowing starry sky with a subtle Indian flag tricolor glow on the horizon (landing-bg.dim_1920x1080.png)",
+  "existing_features": [
+    {
+      "id": "feature-design-and-apply-a-consistent-purple-and-black-visual-theme-across-the-entire-app-use-deep-black-0a0a0f-as-the-base-background-rich-purples-7c3aed-a855f7-as-primary-accent-colors-with-glowing-neon-purple-highlights-for-interactive-elements-use-bold-typography-dark-card-surfaces-and-a-minecraft-inspired-aesthetic-pixelated-accents-grid-textures-consistently-across-all-pages",
+      "title": "Design and apply a consistent purple and black visual theme across the entire app. Use deep black (#0a0a0f) as the base background, rich purples (#7c3aed, #a855f7) as primary accent colors, with glowing neon-purple highlights for interactive elements. Use bold typography, dark card surfaces, and a Minecraft-inspired aesthetic (pixelated accents, grid textures) consistently across all pages.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-an-app-entry-screen-that-presents-two-options-admin-registration-login-and-player-registration-login-admin-registration-prompts-for-a-secret-code-before-proceeding-player-registration-prompts-for-username-and-password-only-both-flows-lead-to-their-respective-dashboards-after-successful-authentication-no-player-should-ever-see-the-admin-secret-code-or-any-hint-of-its-value",
+      "title": "Build an app entry screen that presents two options: 'Admin Registration/Login' and 'Player Registration/Login'. Admin registration prompts for a secret code before proceeding. Player registration prompts for username and password only. Both flows lead to their respective dashboards after successful authentication. No player should ever see the admin secret code or any hint of its value.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-public-facing-player-search-and-leaderboard-page-it-must-include-a-search-bar-to-find-players-by-name-a-leaderboard-table-sorted-by-rank-default-and-advanced-filters-for-rank-range-wins-range-losses-range-matches-played-range-win-rate-range-kdr-range-favourite-gamemode-tournament-wins-and-mvp-awards-searching-a-player-by-name-opens-their-full-profile-showing-all-stats-bio-profile-picture-favourite-gamemode-rank-badge-and-complete-performance-history",
+      "title": "Build a public-facing player search and leaderboard page. It must include: a search bar to find players by name, a leaderboard table sorted by rank (default), and advanced filters for: rank range, wins range, losses range, matches played range, win rate range, KDR range, favourite gamemode, tournament wins, and MVP awards. Searching a player by name opens their full profile showing all stats, bio, profile picture, favourite gamemode, rank badge, and complete performance history.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-an-admin-only-dashboard-accessible-only-after-admin-login-the-admin-dashboard-must-allow-viewing-all-registered-players-editing-any-player-s-full-stats-wins-losses-matches-played-kdr-kills-deaths-win-streak-longest-win-streak-tournament-participations-tournament-wins-mvp-awards-avg-damage-blocks-placed-blocks-broken-playtime-hours-adding-new-player-records-manually-overriding-any-player-s-rank-manually-manual-rank-override-takes-precedence-over-auto-calculated-rank-and-uploading-setting-a-player-s-profile-picture-url-favourite-gamemode-and-bio",
+      "title": "Build an admin-only dashboard (accessible only after admin login). The admin dashboard must allow: viewing all registered players, editing any player's full stats (wins, losses, matches played, KDR, kills, deaths, win streak, longest win streak, tournament participations, tournament wins, MVP awards, avg damage, blocks placed, blocks broken, playtime hours), adding new player records manually, overriding any player's rank manually (manual rank override takes precedence over auto-calculated rank), and uploading/setting a player's profile picture URL, favourite gamemode, and bio.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-admin-settings-page-where-the-currently-logged-in-admin-can-change-the-global-admin-secret-code-the-page-must-require-the-admin-to-enter-their-current-password-before-changing-the-secret-code-the-new-secret-code-must-be-saved-in-the-backend-the-settings-page-must-not-be-accessible-or-visible-to-player-accounts",
+      "title": "Add an admin settings page where the currently logged-in admin can change the global admin secret code. The page must require the admin to enter their current password before changing the secret code. The new secret code must be saved in the backend. The settings page must not be accessible or visible to player accounts.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-player-profile-page-accessible-after-player-login-players-can-view-their-own-full-stats-update-their-bio-favourite-gamemode-and-profile-picture-url-players-cannot-edit-any-performance-stats-wins-losses-rank-etc-those-fields-are-read-only-for-players",
+      "title": "Build a player profile page accessible after player login. Players can view their own full stats, update their bio, favourite gamemode, and profile picture URL. Players cannot edit any performance stats (wins, losses, rank, etc.) — those fields are read-only for players.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-generate-a-custom-app-logo-image-a-dark-pixel-art-style-emblem-featuring-a-minecraft-creeper-face-merged-with-an-indian-tricolor-accent-saffron-white-green-stripe-detail-on-a-deep-black-background-with-the-text-imeh-in-glowing-purple-pixel-font-below-it",
+      "title": "Generate a custom app logo image: a dark pixel-art style emblem featuring a Minecraft creeper face merged with an Indian tricolor accent (saffron, white, green stripe detail) on a deep black background, with the text 'IMEH' in glowing purple pixel font below it.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-generate-a-hero-background-image-for-the-landing-page-a-dramatic-dark-landscape-with-a-minecraft-style-world-silhouette-blocky-mountains-trees-a-castle-lit-by-a-deep-purple-glowing-sky-with-stars-indian-flag-colors-subtly-integrated-as-a-glowing-horizon-band-used-as-the-full-screen-background-of-the-entry-landing-page",
+      "title": "Generate a hero/background image for the landing page: a dramatic dark landscape with a Minecraft-style world silhouette (blocky mountains, trees, a castle), lit by a deep purple glowing sky with stars. Indian flag colors subtly integrated as a glowing horizon band. Used as the full-screen background of the entry/landing page.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Player search bar showing full history, wins, losses, matches played, and ranking",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Admin-only interface with secret code (20141560) to edit/add player stats (rank, wins, losses, matches played)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Player registration and admin registration with secret code authentication on app entry",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Player profiles with pfp, favourite gamemode, and bio",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Pre-registered admin account: username Seaperplayz, password 20252158, full admin access",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Admin can change secret code in settings; code hidden from players",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Comprehensive stats tracking (all kinds of Minecraft stats)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Advanced filters along with name search for player display",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Ranking system: both manual (admin can override) and automatic based on stats",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Implement the backend data model for players. Each player record must store: username, password hash, role (player | admin), profile picture URL, favourite gamemode, bio, rank (numeric, manually overridable), total wins, total losses, total matches played, kill/death ratio (KDR), total kills, total deaths, win rate percentage (auto-calculated), current win streak, longest win streak, most played gamemode, tournament participations count, tournament wins, MVP awards count, average damage per game, blocks placed, blocks broken, playtime hours, and registration date. All stats except username/password/role must be editable by admins.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Implement backend authentication for two roles: admin and player. Store a global admin secret code (default: 20141560) that can be changed by any authenticated admin. Admin registration requires the correct secret code. Player registration only requires a unique username and password. Passwords must be stored as hashed values. Pre-register the account with username 'Seaperplayz', password '20252158', and role 'admin' with full access rights at canister init time.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Implement automatic rank calculation as a backend function that sorts all players by a weighted score (formula: wins × 3 + kills × 0.5 + tournament wins × 10 + MVP awards × 5 − losses × 1). When no manual rank override is set, the player's rank is their position in this sorted order. When an admin sets a manual rank, that value is used instead. Admins can also clear a manual override to revert to automatic ranking.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Indian Minecraft eSports Hub",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

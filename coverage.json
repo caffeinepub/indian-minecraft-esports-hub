@@ -1,0 +1,273 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-03-01T23:27:58.639Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 11,
+    "implemented": 8,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Design and apply a consistent purple and black visual theme across the entire app. Use deep black (#0a0a0f) as the base background, rich purples (#7c3aed, #a855f7) as primary accent colors, with glowing neon-purple highlights for interactive elements. Use bold typography, dark card surfaces, and a Minecraft-inspired aesthetic (pixelated accents, grid textures) consistently across all pages.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js"
+        ],
+        "matchedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js"
+        ]
+      },
+      {
+        "id": "REQ-10",
+        "summary": "Generate a custom app logo image: a dark pixel-art style emblem featuring a Minecraft creeper face merged with an Indian tricolor accent (saffron, white, green stripe detail) on a deep black background, with the text 'IMEH' in glowing purple pixel font below it.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/Header.tsx",
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/Header.tsx",
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-11",
+        "summary": "Generate a hero/background image for the landing page: a dramatic dark landscape with a Minecraft-style world silhouette (blocky mountains, trees, a castle), lit by a deep purple glowing sky with stars. Indian flag colors subtly integrated as a glowing horizon band. Used as the full-screen background of the entry/landing page.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/LandingPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/LandingPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Implement the backend data model for players. Each player record must store: username, password hash, role (player | admin), profile picture URL, favourite gamemode, bio, rank (numeric, manually overridable), total wins, total losses, total matches played, kill/death ratio (KDR), total kills, total deaths, win rate percentage (auto-calculated), current win streak, longest win streak, most played gamemode, tournament participations count, tournament wins, MVP awards count, average damage per game, blocks placed, blocks broken, playtime hours, and registration date. All stats except username/password/role must be editable by admins.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-3",
+        "summary": "Implement backend authentication for two roles: admin and player. Store a global admin secret code (default: 20141560) that can be changed by any authenticated admin. Admin registration requires the correct secret code. Player registration only requires a unique username and password. Passwords must be stored as hashed values. Pre-register the account with username 'Seaperplayz', password '20252158', and role 'admin' with full access rights at canister init time.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-4",
+        "summary": "Build an app entry screen that presents two options: 'Admin Registration/Login' and 'Player Registration/Login'. Admin registration prompts for a secret code before proceeding. Player registration prompts for username and password only. Both flows lead to their respective dashboards after successful authentication. No player should ever see the admin secret code or any hint of its value.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/LandingPage.tsx",
+          "frontend/src/pages/AdminAuthPage.tsx",
+          "frontend/src/pages/PlayerAuthPage.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/LandingPage.tsx",
+          "frontend/src/pages/AdminAuthPage.tsx",
+          "frontend/src/pages/PlayerAuthPage.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-5",
+        "summary": "Build a public-facing player search and leaderboard page. It must include: a search bar to find players by name, a leaderboard table sorted by rank (default), and advanced filters for: rank range, wins range, losses range, matches played range, win rate range, KDR range, favourite gamemode, tournament wins, and MVP awards. Searching a player by name opens their full profile showing all stats, bio, profile picture, favourite gamemode, rank badge, and complete performance history.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/LeaderboardPage.tsx",
+          "frontend/src/components/PlayerProfileModal.tsx",
+          "frontend/src/hooks/useLeaderboard.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/LeaderboardPage.tsx",
+          "frontend/src/components/PlayerProfileModal.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-6",
+        "summary": "Build an admin-only dashboard (accessible only after admin login). The admin dashboard must allow: viewing all registered players, editing any player's full stats (wins, losses, matches played, KDR, kills, deaths, win streak, longest win streak, tournament participations, tournament wins, MVP awards, avg damage, blocks placed, blocks broken, playtime hours), adding new player records manually, overriding any player's rank manually (manual rank override takes precedence over auto-calculated rank), and uploading/setting a player's profile picture URL, favourite gamemode, and bio.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AdminDashboardPage.tsx",
+          "frontend/src/components/EditPlayerModal.tsx",
+          "frontend/src/components/AddPlayerModal.tsx",
+          "frontend/src/hooks/useAdminPlayers.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AdminDashboardPage.tsx",
+          "frontend/src/components/EditPlayerModal.tsx",
+          "frontend/src/components/AddPlayerModal.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-7",
+        "summary": "Implement automatic rank calculation as a backend function that sorts all players by a weighted score (formula: wins × 3 + kills × 0.5 + tournament wins × 10 + MVP awards × 5 − losses × 1). When no manual rank override is set, the player's rank is their position in this sorted order. When an admin sets a manual rank, that value is used instead. Admins can also clear a manual override to revert to automatic ranking.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-8",
+        "summary": "Add an admin settings page where the currently logged-in admin can change the global admin secret code. The page must require the admin to enter their current password before changing the secret code. The new secret code must be saved in the backend. The settings page must not be accessible or visible to player accounts.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AdminSettingsPage.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AdminSettingsPage.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-9",
+        "summary": "Build a player profile page accessible after player login. Players can view their own full stats, update their bio, favourite gamemode, and profile picture URL. Players cannot edit any performance stats (wins, losses, rank, etc.) — those fields are read-only for players.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/PlayerProfilePage.tsx",
+          "frontend/src/hooks/usePlayerProfile.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/PlayerProfilePage.tsx",
+          "frontend/src/App.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/authorization/MixinAuthorization.mo",
+    "backend/authorization/access-control.mo",
+    "backend/main.mo",
+    "build-request.json",
+    "build-template/Dockerfile",
+    "build-template/LICENSE",
+    "build-template/README.md",
+    "build-template/deploy.sh",
+    "build-template/icp.yaml",
+    "build-template/package.json",
+    "build-template/pnpm-lock.yaml",
+    "build-template/pnpm-workspace.yaml",
+    "build-template/scripts/prune-unused-images.js",
+    "build-template/scripts/resize-images.js",
+    "build-template/src/backend/canister.yaml",
+    "build-template/src/backend/system-idl/aaaaa-aa.did",
+    "build-template/src/frontend/canister.yaml",
+    "build-template/src/frontend/components.json",
+    "build-template/src/frontend/env.json",
+    "build-template/src/frontend/eslint-rules/no-bigint-in-query-keys.js",
+    "build-template/src/frontend/eslint-rules/require-internet-identity-provider.js",
+    "build-template/src/frontend/eslint.config.js",
+    "build-template/src/frontend/package.json",
+    "build-template/src/frontend/postcss.config.js",
+    "build-template/src/frontend/src/components/ui/accordion.tsx",
+    "build-template/src/frontend/src/components/ui/alert-dialog.tsx",
+    "build-template/src/frontend/src/components/ui/alert.tsx",
+    "build-template/src/frontend/src/components/ui/aspect-ratio.tsx",
+    "build-template/src/frontend/src/components/ui/avatar.tsx",
+    "build-template/src/frontend/src/components/ui/badge.tsx",
+    "build-template/src/frontend/src/components/ui/breadcrumb.tsx",
+    "build-template/src/frontend/src/components/ui/button.tsx",
+    "build-template/src/frontend/src/components/ui/calendar.tsx",
+    "build-template/src/frontend/src/components/ui/card.tsx",
+    "build-template/src/frontend/src/components/ui/carousel.tsx",
+    "build-template/src/frontend/src/components/ui/chart.tsx",
+    "build-template/src/frontend/src/components/ui/checkbox.tsx",
+    "build-template/src/frontend/src/components/ui/collapsible.tsx",
+    "build-template/src/frontend/src/components/ui/command.tsx",
+    "build-template/src/frontend/src/components/ui/context-menu.tsx",
+    "build-template/src/frontend/src/components/ui/dialog.tsx",
+    "build-template/src/frontend/src/components/ui/drawer.tsx",
+    "build-template/src/frontend/src/components/ui/dropdown-menu.tsx",
+    "build-template/src/frontend/src/components/ui/form.tsx",
+    "build-template/src/frontend/src/components/ui/hover-card.tsx",
+    "build-template/src/frontend/src/components/ui/input-otp.tsx",
+    "build-template/src/frontend/src/components/ui/input.tsx",
+    "build-template/src/frontend/src/components/ui/label.tsx",
+    "build-template/src/frontend/src/components/ui/menubar.tsx",
+    "build-template/src/frontend/src/components/ui/navigation-menu.tsx",
+    "build-template/src/frontend/src/components/ui/pagination.tsx",
+    "build-template/src/frontend/src/components/ui/popover.tsx",
+    "build-template/src/frontend/src/components/ui/progress.tsx",
+    "build-template/src/frontend/src/components/ui/radio-group.tsx",
+    "build-template/src/frontend/src/components/ui/resizable.tsx",
+    "build-template/src/frontend/src/components/ui/scroll-area.tsx",
+    "build-template/src/frontend/src/components/ui/select.tsx",
+    "build-template/src/frontend/src/components/ui/separator.tsx",
+    "build-template/src/frontend/src/components/ui/sheet.tsx",
+    "build-template/src/frontend/src/components/ui/sidebar.tsx",
+    "build-template/src/frontend/src/components/ui/skeleton.tsx",
+    "build-template/src/frontend/src/components/ui/slider.tsx",
+    "build-template/src/frontend/src/components/ui/sonner.tsx",
+    "build-template/src/frontend/src/components/ui/switch.tsx",
+    "build-template/src/frontend/src/components/ui/table.tsx",
+    "build-template/src/frontend/src/components/ui/tabs.tsx",
+    "build-template/src/frontend/src/components/ui/textarea.tsx",
+    "build-template/src/frontend/src/components/ui/toggle-group.tsx",
+    "build-template/src/frontend/src/components/ui/toggle.tsx",
+    "build-template/src/frontend/src/components/ui/tooltip.tsx",
+    "build-template/src/frontend/src/hooks/use-mobile.tsx",
+    "build-template/src/frontend/src/lib/utils.ts",
+    "build-template/src/frontend/tsconfig.json",
+    "build-template/src/frontend/vite.config.js",
+    "build-template/tsconfig.json",
+    "caffeine.lock.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/public/assets/generated/app-logo.dim_256x256.png",
+    "frontend/public/assets/generated/landing-bg.dim_1920x1080.png",
+    "frontend/src/App.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/AddPlayerModal.tsx",
+    "frontend/src/components/EditPlayerModal.tsx",
+    "frontend/src/components/Footer.tsx",
+    "frontend/src/components/Header.tsx",
+    "frontend/src/components/Layout.tsx",
+    "frontend/src/components/PlayerProfileModal.tsx",
+    "frontend/src/config.ts",
+    "frontend/src/contexts/AuthContext.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/auth.ts",
+    "frontend/src/lib/utils.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/AdminAuthPage.tsx",
+    "frontend/src/pages/AdminDashboardPage.tsx",
+    "frontend/src/pages/AdminSettingsPage.tsx",
+    "frontend/src/pages/LandingPage.tsx",
+    "frontend/src/pages/LeaderboardPage.tsx",
+    "frontend/src/pages/PlayerAuthPage.tsx",
+    "frontend/src/pages/PlayerProfilePage.tsx",
+    "frontend/src/ui-summary.json",
+    "frontend/src/utils/StorageClient.ts",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

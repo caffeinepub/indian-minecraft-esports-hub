@@ -1,0 +1,9 @@
+{
+  "frontend/src/pages/LeaderboardPage.tsx": "Full leaderboard page with search, advanced filters, sortable table, and player profile modal. Fixed by adding `Shield` to the lucide-react import.",
+  "frontend/src/components/EditPlayerModal.tsx": "Admin modal for editing all player stats across tabbed sections (combat, tournament, world, profile, rank override) with save/clear rank functionality.",
+  "frontend/src/components/AddPlayerModal.tsx": "Admin modal for adding new player records with username, password, and role selection fields.",
+  "frontend/src/pages/AdminDashboardPage.tsx": "Admin-only dashboard showing all players in a table with stats overview, search, edit/view/add actions, and modals. Fixed by replacing the invalid `title` prop on the `Crown` icon with a proper `Tooltip` component.",
+  "frontend/src/pages/AdminSettingsPage.tsx": "Admin-only settings page for changing the global admin secret code, requiring current password confirmation before updating.",
+  "frontend/src/pages/PlayerProfilePage.tsx": "Player profile page showing all stats in read-only stat cards with editable bio, favourite game mode, and profile picture URL fields.",
+  "frontend/src/App.tsx": "Main app component with TanStack Router setup, all page routes wired, ThemeProvider, AuthProvider, and Toaster — with unused `redirect` import removed."
+}
