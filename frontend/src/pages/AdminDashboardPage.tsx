@@ -1,250 +1,292 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import {
-  Shield, UserPlus, Edit, Search, Trophy, Sword, Target,
-  TrendingUp, Star, Award, Loader2, AlertCircle, Crown, Users
+  Users, Search, Plus, Edit, Eye, Trophy, Sword, Star, Shield,
+  TrendingUp, Crown, ChevronUp, ChevronDown,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useGetAllPlayers } from '../hooks/useQueries';
-import { useAuth } from '../contexts/AuthContext';
 import { PlayerRecordView } from '../backend';
-import EditPlayerModal from '../components/EditPlayerModal';
+import { formatNumber, formatFloat, getTierLabel, getTierColor } from '../lib/utils';
 import AddPlayerModal from '../components/AddPlayerModal';
+import EditPlayerModal from '../components/EditPlayerModal';
 import PlayerProfileModal from '../components/PlayerProfileModal';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
-  formatNumber, formatFloat, getTierFromRank, getTierColor,
-  getDisplayRank, getInitials, formatPlaytime
-} from '../lib/utils';
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table';
+import {
+  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
+} from '@/components/ui/tooltip';
+
+type SortField = 'rank' | 'username' | 'totalWins' | 'kdr' | 'winRate';
+type SortDir = 'asc' | 'desc';
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
-  const { isAdmin, isAuthenticated } = useAuth();
-  const { data: players = [], isLoading, error } = useGetAllPlayers();
-
+  const { data: players = [], isLoading } = useGetAllPlayers();
   const [search, setSearch] = useState('');
+  const [sortField, setSortField] = useState<SortField>('rank');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+  const [showAddModal, setShowAddModal] = useState(false);
   const [editPlayer, setEditPlayer] = useState<PlayerRecordView | null>(null);
   const [viewPlayer, setViewPlayer] = useState<PlayerRecordView | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
 
-  React.useEffect(() => {
-    if (!isAuthenticated || !isAdmin) {
-      navigate({ to: '/' });
-    }
-  }, [isAuthenticated, isAdmin, navigate]);
+  const filtered = players
+    .filter((p) => p.username.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => {
+      let av: number, bv: number;
+      switch (sortField) {
+        case 'rank': av = Number(a.rank); bv = Number(b.rank); break;
+        case 'username': return sortDir === 'asc' ? a.username.localeCompare(b.username) : b.username.localeCompare(a.username);
+        case 'totalWins': av = Number(a.totalWins); bv = Number(b.totalWins); break;
+        case 'kdr': av = a.kdr; bv = b.kdr; break;
+        case 'winRate': av = a.winRate; bv = b.winRate; break;
+        default: av = Number(a.rank); bv = Number(b.rank);
+      }
+      return sortDir === 'asc' ? av - bv : bv - av;
+    });
 
-  if (!isAuthenticated || !isAdmin) return null;
+  const handleSort = (field: SortField) => {
+    if (sortField === field) setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+    else { setSortField(field); setSortDir('asc'); }
+  };
 
-  const filtered = players.filter(p =>
-    p.username.toLowerCase().includes(search.toLowerCase())
-  );
+  const SortIcon = ({ field }: { field: SortField }) => {
+    if (sortField !== field) return <ChevronUp className="w-3 h-3 opacity-30" />;
+    return sortDir === 'asc'
+      ? <ChevronUp className="w-3 h-3 text-orange-500" />
+      : <ChevronDown className="w-3 h-3 text-orange-500" />;
+  };
 
-  const totalWins = players.reduce((sum, p) => sum + Number(p.totalWins), 0);
-  const totalMatches = players.reduce((sum, p) => sum + Number(p.totalMatchesPlayed), 0);
-  const totalMvps = players.reduce((sum, p) => sum + Number(p.mvpAwards), 0);
+  const totalWins = players.reduce((s, p) => s + Number(p.totalWins), 0);
+  const totalKills = players.reduce((s, p) => s + Number(p.totalKills), 0);
+  const totalTournamentWins = players.reduce((s, p) => s + Number(p.tournamentWins), 0);
+
+  const stats = [
+    { label: 'Total Players', value: players.length, icon: <Users className="w-5 h-5" />, color: 'text-orange-500' },
+    { label: 'Total Wins', value: formatNumber(totalWins), icon: <Trophy className="w-5 h-5" />, color: 'text-yellow-500' },
+    { label: 'Total Kills', value: formatNumber(totalKills), icon: <Sword className="w-5 h-5" />, color: 'text-orange-600' },
+    { label: 'Tournament Wins', value: formatNumber(totalTournamentWins), icon: <Star className="w-5 h-5" />, color: 'text-amber-500' },
+  ];
 
   return (
     <TooltipProvider>
-      <div className="container mx-auto px-4 py-8">
+      <div className="min-h-screen bg-gray-50">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="font-orbitron font-black text-3xl text-foreground mb-1 glow-text flex items-center gap-3">
-              <Shield className="w-8 h-8 text-primary" />
-              Admin Dashboard
-            </h1>
-            <p className="text-muted-foreground font-rajdhani">
-              Manage all players, stats, and rankings
-            </p>
-          </div>
-          <Button
-            onClick={() => setAddOpen(true)}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-rajdhani font-bold glow-purple-sm gap-2"
-          >
-            <UserPlus className="w-4 h-4" />
-            Add Player
-          </Button>
-        </div>
-
-        {/* Stats Overview */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          {[
-            { label: 'Total Players', value: players.length, icon: <Users className="w-5 h-5" />, color: 'text-primary' },
-            { label: 'Total Wins', value: formatNumber(totalWins), icon: <Trophy className="w-5 h-5" />, color: 'text-green-400' },
-            { label: 'Total Matches', value: formatNumber(totalMatches), icon: <Sword className="w-5 h-5" />, color: 'text-accent' },
-            { label: 'Total MVPs', value: formatNumber(totalMvps), icon: <Award className="w-5 h-5" />, color: 'text-yellow-400' },
-          ].map(stat => (
-            <div key={stat.label} className="card-dark rounded-xl p-4">
-              <div className={`${stat.color} mb-2`}>{stat.icon}</div>
-              <div className="font-orbitron font-bold text-xl text-foreground">{stat.value}</div>
-              <div className="text-xs text-muted-foreground font-rajdhani">{stat.label}</div>
+        <div className="bg-ink-950 border-b border-orange-500/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-orange-500/20 border border-orange-500/40 rounded-sm flex items-center justify-center">
+                  <Crown className="w-5 h-5 text-orange-400" />
+                </div>
+                <div>
+                  <h1 className="font-display text-2xl font-bold text-white">Admin Dashboard</h1>
+                  <p className="text-white/50 text-sm">Manage players and stats</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate({ to: '/admin-settings' })}
+                  className="text-white/60 hover:text-white hover:bg-white/10 rounded-sm"
+                >
+                  Settings
+                </Button>
+              </div>
             </div>
-          ))}
+          </div>
         </div>
 
-        {/* Search */}
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search players..."
-            className="pl-10 bg-input border-border focus:border-primary"
-          />
-        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {stats.map((stat, i) => (
+              <div key={i} className="bg-white border border-ink-100 rounded-sm shadow-card p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-ink-500 text-xs font-medium uppercase tracking-wider">{stat.label}</span>
+                  <span className={stat.color}>{stat.icon}</span>
+                </div>
+                <div className="font-display text-2xl font-bold text-ink-900">{stat.value}</div>
+              </div>
+            ))}
+          </div>
 
-        {/* Players Table */}
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            <span className="ml-3 text-muted-foreground font-rajdhani">Loading players...</span>
-          </div>
-        ) : error ? (
-          <div className="flex items-center justify-center py-20 gap-3 text-destructive">
-            <AlertCircle className="w-6 h-6" />
-            <span className="font-rajdhani">Failed to load players.</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-20">
-            <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-            <p className="text-muted-foreground font-rajdhani text-lg">No players found</p>
-          </div>
-        ) : (
-          <div className="card-dark rounded-xl overflow-hidden">
-            <ScrollArea className="w-full scrollbar-thin">
-              <table className="w-full min-w-[900px]">
-                <thead>
-                  <tr className="border-b border-border bg-secondary/30">
-                    {['Rank', 'Player', 'Role', 'W/L', 'Win%', 'KDR', 'Kills', 'Tourn.W', 'MVP', 'Playtime', 'Actions'].map(h => (
-                      <th key={h} className="px-4 py-3 text-left text-xs font-rajdhani font-semibold text-muted-foreground uppercase tracking-wider">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(player => {
-                    const displayRank = getDisplayRank(player);
-                    const tier = getTierFromRank(displayRank);
-                    const tierColor = getTierColor(tier);
-                    return (
-                      <tr
-                        key={player.username}
-                        className="border-b border-border/50 hover:bg-secondary/10 transition-colors"
-                      >
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`inline-flex items-center justify-center w-7 h-7 rounded text-xs font-bold font-orbitron ${
-                              displayRank === 1 ? 'rank-badge-gold' :
-                              displayRank === 2 ? 'rank-badge-silver' :
-                              displayRank === 3 ? 'rank-badge-bronze' :
-                              'bg-secondary text-muted-foreground'
-                            }`}>
-                              {displayRank === 0 ? '-' : displayRank}
+          {/* Players Table */}
+          <div className="bg-white border border-ink-100 rounded-sm shadow-card">
+            {/* Table Header */}
+            <div className="flex items-center justify-between p-4 border-b border-ink-100">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-orange-500" />
+                <h2 className="font-heading font-bold text-ink-900">All Players</h2>
+                <Badge className="bg-orange-100 text-orange-700 border border-orange-200 text-xs">
+                  {players.length}
+                </Badge>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
+                  <Input
+                    placeholder="Search players..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 w-56 border-ink-200 focus:border-orange-400 rounded-sm text-sm"
+                  />
+                </div>
+                <Button
+                  onClick={() => setShowAddModal(true)}
+                  className="bg-orange-500 hover:bg-orange-600 text-white rounded-sm shadow-orange-sm font-medium"
+                >
+                  <Plus className="w-4 h-4 mr-1.5" />
+                  Add Player
+                </Button>
+              </div>
+            </div>
+
+            {isLoading ? (
+              <div className="flex items-center justify-center py-16">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+                  <span className="text-ink-500 text-sm">Loading players...</span>
+                </div>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-ink-50 border-b border-ink-100 hover:bg-ink-50">
+                      <TableHead className="cursor-pointer select-none text-ink-600 font-semibold text-xs uppercase tracking-wider w-16" onClick={() => handleSort('rank')}>
+                        <div className="flex items-center gap-1">Rank <SortIcon field="rank" /></div>
+                      </TableHead>
+                      <TableHead className="cursor-pointer select-none text-ink-600 font-semibold text-xs uppercase tracking-wider" onClick={() => handleSort('username')}>
+                        <div className="flex items-center gap-1">Player <SortIcon field="username" /></div>
+                      </TableHead>
+                      <TableHead className="cursor-pointer select-none text-ink-600 font-semibold text-xs uppercase tracking-wider" onClick={() => handleSort('totalWins')}>
+                        <div className="flex items-center gap-1">Wins <SortIcon field="totalWins" /></div>
+                      </TableHead>
+                      <TableHead className="cursor-pointer select-none text-ink-600 font-semibold text-xs uppercase tracking-wider" onClick={() => handleSort('kdr')}>
+                        <div className="flex items-center gap-1">KDR <SortIcon field="kdr" /></div>
+                      </TableHead>
+                      <TableHead className="cursor-pointer select-none text-ink-600 font-semibold text-xs uppercase tracking-wider" onClick={() => handleSort('winRate')}>
+                        <div className="flex items-center gap-1">Win% <SortIcon field="winRate" /></div>
+                      </TableHead>
+                      <TableHead className="text-ink-600 font-semibold text-xs uppercase tracking-wider">Role</TableHead>
+                      <TableHead className="text-ink-600 font-semibold text-xs uppercase tracking-wider">Tier</TableHead>
+                      <TableHead className="text-ink-600 font-semibold text-xs uppercase tracking-wider text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtered.map((player, idx) => {
+                      const rank = Number(player.rank) || idx + 1;
+                      return (
+                        <TableRow key={player.username} className="border-b border-ink-50 hover:bg-orange-50/40 transition-colors">
+                          <TableCell>
+                            <span className="font-display font-bold text-sm text-ink-700">#{rank}</span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2.5">
+                              {player.profilePictureUrl ? (
+                                <img src={player.profilePictureUrl} alt={player.username} className="w-8 h-8 rounded-sm object-cover border border-ink-100" />
+                              ) : (
+                                <div className="w-8 h-8 rounded-sm bg-orange-50 border border-orange-100 flex items-center justify-center text-orange-500 font-bold text-sm">
+                                  {player.username[0].toUpperCase()}
+                                </div>
+                              )}
+                              <span className="font-medium text-ink-900 text-sm">{player.username}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="font-semibold text-ink-800 text-sm">{formatNumber(player.totalWins)}</TableCell>
+                          <TableCell className="text-sm">
+                            <span className={`font-semibold ${player.kdr >= 2 ? 'text-orange-600' : player.kdr >= 1 ? 'text-amber-600' : 'text-ink-500'}`}>
+                              {formatFloat(player.kdr)}
                             </span>
-                            {player.rankIsManual && (
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            <span className={`font-semibold ${player.winRate >= 60 ? 'text-orange-600' : player.winRate >= 40 ? 'text-amber-600' : 'text-ink-500'}`}>
+                              {formatFloat(player.winRate, 1)}%
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={`text-xs rounded-sm ${player.role === 'admin' ? 'bg-orange-100 text-orange-700 border border-orange-200' : 'bg-ink-100 text-ink-600 border border-ink-200'}`}>
+                              {player.role === 'admin' ? (
+                                <><Shield className="w-3 h-3 mr-1" />Admin</>
+                              ) : 'Player'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded-sm ${getTierColor(rank)}`}>
+                              {getTierLabel(rank)}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1">
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <span className="cursor-default">
-                                    <Crown className="w-3 h-3 text-yellow-400" />
-                                  </span>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => setViewPlayer(player)}
+                                    className="w-8 h-8 text-ink-400 hover:text-orange-500 hover:bg-orange-50 rounded-sm"
+                                  >
+                                    <Eye className="w-4 h-4" />
+                                  </Button>
                                 </TooltipTrigger>
-                                <TooltipContent className="bg-card border-border text-foreground text-xs font-rajdhani">
-                                  Manual rank override
-                                </TooltipContent>
+                                <TooltipContent className="bg-ink-900 text-white text-xs">View Profile</TooltipContent>
                               </Tooltip>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <Avatar className="w-7 h-7 border border-border">
-                              <AvatarImage src={player.profilePictureUrl} alt={player.username} />
-                              <AvatarFallback className="bg-primary/20 text-primary text-xs font-bold">
-                                {getInitials(player.username)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <button
-                                onClick={() => setViewPlayer(player)}
-                                className="font-rajdhani font-semibold text-foreground hover:text-primary transition-colors text-sm"
-                              >
-                                {player.username}
-                              </button>
-                              <div className={`text-xs font-rajdhani ${tierColor}`}>{tier}</div>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => setEditPlayer(player)}
+                                    className="w-8 h-8 text-ink-400 hover:text-orange-500 hover:bg-orange-50 rounded-sm"
+                                  >
+                                    <Edit className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent className="bg-ink-900 text-white text-xs">Edit Player</TooltipContent>
+                              </Tooltip>
                             </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge
-                            variant={player.role === 'admin' ? 'default' : 'secondary'}
-                            className={`text-xs font-rajdhani ${player.role === 'admin' ? 'bg-primary/20 text-primary border-primary/30' : ''}`}
-                          >
-                            {player.role === 'admin' ? 'Admin' : 'Player'}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani">
-                          <span className="text-green-400">{formatNumber(player.totalWins)}</span>
-                          <span className="text-muted-foreground mx-1">/</span>
-                          <span className="text-red-400">{formatNumber(player.totalLosses)}</span>
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani font-semibold text-primary">
-                          {formatFloat(player.winRate)}%
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani font-semibold text-accent">
-                          {formatFloat(player.kdr)}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani text-muted-foreground">
-                          {formatNumber(player.totalKills)}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani text-yellow-400">
-                          {formatNumber(player.tournamentWins)}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani text-orange-400">
-                          {formatNumber(player.mvpAwards)}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-rajdhani text-muted-foreground">
-                          {formatPlaytime(player.playtimeHours)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setEditPlayer(player)}
-                            className="gap-1.5 border-border hover:border-primary hover:text-primary text-xs font-rajdhani h-7"
-                          >
-                            <Edit className="w-3 h-3" />
-                            Edit
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </ScrollArea>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+                {filtered.length === 0 && (
+                  <div className="text-center py-12 text-ink-400">
+                    <Users className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                    <p className="text-sm">No players found</p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Modals */}
-        <EditPlayerModal
-          player={editPlayer}
-          open={!!editPlayer}
-          onClose={() => setEditPlayer(null)}
-        />
-        <AddPlayerModal
-          open={addOpen}
-          onClose={() => setAddOpen(false)}
-        />
-        <PlayerProfileModal
-          player={viewPlayer}
-          open={!!viewPlayer}
-          onClose={() => setViewPlayer(null)}
-        />
+        {showAddModal && (
+          <AddPlayerModal
+            open={showAddModal}
+            onClose={() => setShowAddModal(false)}
+          />
+        )}
+        {editPlayer && (
+          <EditPlayerModal
+            player={editPlayer}
+            open={!!editPlayer}
+            onClose={() => setEditPlayer(null)}
+          />
+        )}
+        {viewPlayer && (
+          <PlayerProfileModal
+            player={viewPlayer}
+            open={!!viewPlayer}
+            onClose={() => setViewPlayer(null)}
+          />
+        )}
       </div>
     </TooltipProvider>
   );

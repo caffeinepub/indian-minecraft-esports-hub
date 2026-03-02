@@ -5,23 +5,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import {
-  Trophy, Sword, Shield, Star, Zap, Clock, Blocks,
-  Target, TrendingUp, Award, Flame, Crown
+  Trophy, Sword, Shield, Star, Zap, Clock,
+  Target, TrendingUp, Award, Flame, Crown, User, Blocks,
 } from 'lucide-react';
 import { PlayerRecordView } from '../backend';
 import {
   formatNumber, formatFloat, formatPlaytime, formatDate,
-  getRankLabel, getTierFromRank, getTierColor, getDisplayRank, getInitials
+  getRankLabel, getTierFromRank, getTierColor, getDisplayRank, getInitials,
 } from '../lib/utils';
 
 interface PlayerProfileModalProps {
   player: PlayerRecordView | null;
-  open: boolean;
+  open?: boolean;
   onClose: () => void;
 }
 
@@ -34,13 +33,13 @@ interface StatItemProps {
 
 function StatItem({ icon, label, value, highlight }: StatItemProps) {
   return (
-    <div className={`stat-card flex items-center gap-3 ${highlight ? 'border-primary/40' : ''}`}>
-      <div className={`${highlight ? 'text-primary' : 'text-muted-foreground'}`}>
+    <div className={`flex items-center gap-3 bg-white border rounded-sm p-3 transition-colors ${highlight ? 'border-orange-200 bg-orange-50/50' : 'border-ink-100'}`}>
+      <div className={`${highlight ? 'text-orange-500' : 'text-ink-400'}`}>
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-xs text-muted-foreground font-rajdhani">{label}</div>
-        <div className={`font-bold font-rajdhani text-sm ${highlight ? 'text-primary' : 'text-foreground'}`}>
+        <div className="text-xs text-ink-400 font-medium uppercase tracking-wider">{label}</div>
+        <div className={`font-bold text-sm mt-0.5 ${highlight ? 'text-orange-600' : 'text-ink-800'}`}>
           {value}
         </div>
       </div>
@@ -51,53 +50,50 @@ function StatItem({ icon, label, value, highlight }: StatItemProps) {
 export default function PlayerProfileModal({ player, open, onClose }: PlayerProfileModalProps) {
   if (!player) return null;
 
+  const isOpen = open !== undefined ? open : true;
   const displayRank = getDisplayRank(player);
   const tier = getTierFromRank(displayRank);
-  const tierColor = getTierColor(tier);
+  const tierColorClass = getTierColor(displayRank);
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl bg-card border-border p-0 overflow-hidden">
-        {/* Header Banner */}
-        <div className="relative bg-gradient-to-br from-primary/20 via-card to-accent/10 p-6 pb-4">
-          <div className="absolute inset-0 bg-grid-pattern opacity-30" />
-          <DialogHeader className="relative z-10">
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl bg-white border border-ink-100 p-0 overflow-hidden rounded-sm shadow-card-hover">
+        {/* Header */}
+        <div className="bg-ink-950 p-6 pb-5">
+          <DialogHeader>
             <div className="flex items-start gap-4">
-              <Avatar className="w-20 h-20 border-2 border-primary/50 glow-purple-sm">
-                <AvatarImage src={player.profilePictureUrl} alt={player.username} />
-                <AvatarFallback className="bg-primary/20 text-primary text-2xl font-bold font-orbitron">
-                  {getInitials(player.username)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <DialogTitle className="font-orbitron text-2xl text-foreground glow-text mb-1">
+              {/* Avatar */}
+              <div className="w-16 h-16 rounded-sm border-2 border-orange-500/40 overflow-hidden flex-shrink-0 bg-orange-500/20 flex items-center justify-center">
+                {player.profilePictureUrl ? (
+                  <img src={player.profilePictureUrl} alt={player.username} className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-8 h-8 text-orange-400" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <DialogTitle className="font-display text-xl text-white mb-2">
                   {player.username}
                 </DialogTitle>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <Badge className={`font-orbitron text-xs px-2 py-0.5 ${
-                    displayRank === 1 ? 'rank-badge-gold' :
-                    displayRank === 2 ? 'rank-badge-silver' :
-                    displayRank === 3 ? 'rank-badge-bronze' :
-                    'rank-badge-purple'
-                  }`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-display font-bold text-orange-400 text-sm">
                     {getRankLabel(displayRank)}
-                  </Badge>
-                  <Badge variant="outline" className={`font-rajdhani text-xs ${tierColor} border-current`}>
+                  </span>
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded-sm ${tierColorClass}`}>
                     {tier}
-                  </Badge>
+                  </span>
                   {player.rankIsManual && (
-                    <Badge variant="outline" className="text-xs text-yellow-400 border-yellow-400/50 font-rajdhani">
+                    <Badge variant="outline" className="text-xs text-yellow-400 border-yellow-400/50">
                       Manual Rank
                     </Badge>
                   )}
                   {player.favouriteGameMode && (
-                    <Badge variant="secondary" className="text-xs font-rajdhani">
+                    <span className="text-xs bg-white/10 text-white/70 px-2 py-0.5 rounded-sm">
                       {player.favouriteGameMode}
-                    </Badge>
+                    </span>
                   )}
                 </div>
                 {player.bio && (
-                  <p className="text-sm text-muted-foreground font-rajdhani leading-relaxed line-clamp-2">
+                  <p className="text-sm text-white/60 mt-2 line-clamp-2 leading-relaxed">
                     {player.bio}
                   </p>
                 )}
@@ -107,28 +103,28 @@ export default function PlayerProfileModal({ player, open, onClose }: PlayerProf
         </div>
 
         <ScrollArea className="max-h-[60vh] scrollbar-thin">
-          <div className="p-6 space-y-6">
+          <div className="p-6 space-y-5 bg-gray-50">
             {/* Core Stats */}
             <div>
-              <h3 className="font-orbitron text-sm text-primary mb-3 flex items-center gap-2">
-                <Trophy className="w-4 h-4" /> Core Performance
+              <h3 className="font-heading font-bold text-ink-700 text-sm mb-3 flex items-center gap-2 uppercase tracking-wider">
+                <Trophy className="w-4 h-4 text-orange-500" /> Core Performance
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <StatItem icon={<Trophy className="w-4 h-4" />} label="Total Wins" value={formatNumber(player.totalWins)} highlight />
                 <StatItem icon={<Shield className="w-4 h-4" />} label="Total Losses" value={formatNumber(player.totalLosses)} />
-                <StatItem icon={<Sword className="w-4 h-4" />} label="Matches Played" value={formatNumber(player.totalMatchesPlayed)} />
+                <StatItem icon={<Sword className="w-4 h-4" />} label="Matches" value={formatNumber(player.totalMatchesPlayed)} />
                 <StatItem icon={<TrendingUp className="w-4 h-4" />} label="Win Rate" value={`${formatFloat(player.winRate)}%`} highlight />
                 <StatItem icon={<Target className="w-4 h-4" />} label="KDR" value={formatFloat(player.kdr)} highlight />
                 <StatItem icon={<Zap className="w-4 h-4" />} label="Avg Damage" value={formatFloat(player.averageDamagePerGame)} />
               </div>
             </div>
 
-            <Separator className="bg-border" />
+            <Separator className="bg-ink-100" />
 
-            {/* Kill Stats */}
+            {/* Combat Stats */}
             <div>
-              <h3 className="font-orbitron text-sm text-primary mb-3 flex items-center gap-2">
-                <Sword className="w-4 h-4" /> Combat Stats
+              <h3 className="font-heading font-bold text-ink-700 text-sm mb-3 flex items-center gap-2 uppercase tracking-wider">
+                <Sword className="w-4 h-4 text-orange-500" /> Combat Stats
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <StatItem icon={<Sword className="w-4 h-4" />} label="Total Kills" value={formatNumber(player.totalKills)} highlight />
@@ -139,12 +135,12 @@ export default function PlayerProfileModal({ player, open, onClose }: PlayerProf
               </div>
             </div>
 
-            <Separator className="bg-border" />
+            <Separator className="bg-ink-100" />
 
             {/* Tournament Stats */}
             <div>
-              <h3 className="font-orbitron text-sm text-primary mb-3 flex items-center gap-2">
-                <Star className="w-4 h-4" /> Tournament & Awards
+              <h3 className="font-heading font-bold text-ink-700 text-sm mb-3 flex items-center gap-2 uppercase tracking-wider">
+                <Star className="w-4 h-4 text-orange-500" /> Tournament & Awards
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <StatItem icon={<Trophy className="w-4 h-4" />} label="Tournament Wins" value={formatNumber(player.tournamentWins)} highlight />
@@ -153,12 +149,12 @@ export default function PlayerProfileModal({ player, open, onClose }: PlayerProf
               </div>
             </div>
 
-            <Separator className="bg-border" />
+            <Separator className="bg-ink-100" />
 
             {/* World Stats */}
             <div>
-              <h3 className="font-orbitron text-sm text-primary mb-3 flex items-center gap-2">
-                <Blocks className="w-4 h-4" /> World Stats
+              <h3 className="font-heading font-bold text-ink-700 text-sm mb-3 flex items-center gap-2 uppercase tracking-wider">
+                <Blocks className="w-4 h-4 text-orange-500" /> World Stats
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <StatItem icon={<Blocks className="w-4 h-4" />} label="Blocks Placed" value={formatNumber(player.blocksPlaced)} />
@@ -168,7 +164,7 @@ export default function PlayerProfileModal({ player, open, onClose }: PlayerProf
             </div>
 
             {/* Registration */}
-            <div className="text-xs text-muted-foreground font-rajdhani text-center pt-2">
+            <div className="text-xs text-ink-400 text-center pt-1">
               Member since {formatDate(player.registrationDate)}
             </div>
           </div>

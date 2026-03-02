@@ -1,43 +1,40 @@
-import React, { useState } from 'react';
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from '@/components/ui/dialog';
+import { useState } from 'react';
+import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { useAddPlayerRecord } from '../hooks/useQueries';
+import { UserRole } from '../backend';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
-import { UserRole } from '../backend';
-import { useAddPlayerRecord } from '../hooks/useQueries';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
 import { toast } from 'sonner';
 
 interface AddPlayerModalProps {
-  open: boolean;
+  open?: boolean;
   onClose: () => void;
 }
 
 export default function AddPlayerModal({ open, onClose }: AddPlayerModalProps) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'admin' | 'user'>('user');
-  const [showPassword, setShowPassword] = useState(false);
+  const { mutateAsync: addPlayer, isPending } = useAddPlayerRecord();
+  const [form, setForm] = useState({ username: '', password: '', role: UserRole.user });
+  const [showPass, setShowPass] = useState(false);
 
-  const addPlayer = useAddPlayerRecord();
+  const isOpen = open !== undefined ? open : true;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim() || !password.trim()) {
-      toast.error('Please fill in all required fields');
+    if (!form.username || !form.password) {
+      toast.error('Please fill in all fields');
       return;
     }
-
     try {
-      const userRole: UserRole = role === 'admin' ? UserRole.admin : UserRole.user;
-      await addPlayer.mutateAsync({ username, passwordHash: password, role: userRole });
-      toast.success(`Player "${username}" added successfully!`);
-      setUsername('');
-      setPassword('');
-      setRole('user');
+      await addPlayer({ username: form.username, passwordHash: form.password, role: form.role });
+      toast.success(`Player "${form.username}" added successfully!`);
+      setForm({ username: '', password: '', role: UserRole.user });
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to add player';
@@ -50,63 +47,64 @@ export default function AddPlayerModal({ open, onClose }: AddPlayerModalProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md bg-card border-border">
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md bg-white border border-ink-100 rounded-sm shadow-card-hover">
         <DialogHeader>
-          <DialogTitle className="font-orbitron text-xl text-foreground flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-primary" />
+          <DialogTitle className="font-display text-xl text-ink-900 flex items-center gap-2">
+            <UserPlus className="w-5 h-5 text-orange-500" />
             Add New Player
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label htmlFor="add-username" className="font-rajdhani font-semibold text-foreground/80">
-              Username <span className="text-destructive">*</span>
+            <Label className="font-medium text-ink-700 text-sm">
+              Username <span className="text-red-500">*</span>
             </Label>
             <Input
-              id="add-username"
-              value={username}
-              onChange={e => setUsername(e.target.value)}
+              value={form.username}
+              onChange={e => setForm({ ...form, username: e.target.value })}
               placeholder="Player username"
-              className="bg-input border-border focus:border-primary"
-              disabled={addPlayer.isPending}
+              className="border-ink-200 focus:border-orange-400 rounded-sm"
+              disabled={isPending}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="add-password" className="font-rajdhani font-semibold text-foreground/80">
-              Password <span className="text-destructive">*</span>
+            <Label className="font-medium text-ink-700 text-sm">
+              Password <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <Input
-                id="add-password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={e => setPassword(e.target.value)}
+                type={showPass ? 'text' : 'password'}
+                value={form.password}
+                onChange={e => setForm({ ...form, password: e.target.value })}
                 placeholder="Initial password"
-                className="bg-input border-border focus:border-primary pr-10"
-                disabled={addPlayer.isPending}
+                className="border-ink-200 focus:border-orange-400 rounded-sm pr-10"
+                disabled={isPending}
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                onClick={() => setShowPass(!showPass)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="font-rajdhani font-semibold text-foreground/80">Role</Label>
-            <Select value={role} onValueChange={(v) => setRole(v as 'admin' | 'user')}>
-              <SelectTrigger className="bg-input border-border">
+            <Label className="font-medium text-ink-700 text-sm">Role</Label>
+            <Select
+              value={form.role}
+              onValueChange={(v) => setForm({ ...form, role: v as UserRole })}
+            >
+              <SelectTrigger className="border-ink-200 rounded-sm">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-card border-border">
-                <SelectItem value="user">Player</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
+              <SelectContent className="bg-white border-ink-100 rounded-sm">
+                <SelectItem value={UserRole.user}>Player</SelectItem>
+                <SelectItem value={UserRole.admin}>Admin</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -114,19 +112,19 @@ export default function AddPlayerModal({ open, onClose }: AddPlayerModalProps) {
           <DialogFooter className="pt-2 gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               onClick={onClose}
-              disabled={addPlayer.isPending}
-              className="font-rajdhani"
+              disabled={isPending}
+              className="border-ink-200 text-ink-600 rounded-sm"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={addPlayer.isPending}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-rajdhani font-bold glow-purple-sm"
+              disabled={isPending}
+              className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-sm shadow-orange-sm"
             >
-              {addPlayer.isPending ? (
+              {isPending ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Adding...</>
               ) : (
                 <><UserPlus className="w-4 h-4 mr-2" /> Add Player</>

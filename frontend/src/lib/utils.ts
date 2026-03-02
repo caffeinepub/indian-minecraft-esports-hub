@@ -6,10 +6,79 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatNumber(n: bigint | number): string {
+export function getRankColor(rank: number): string {
+  if (rank === 1) return 'text-yellow-500';
+  if (rank === 2) return 'text-zinc-400';
+  if (rank === 3) return 'text-orange-600';
+  return 'text-ink-500';
+}
+
+export function getRankBadgeClass(rank: number): string {
+  if (rank === 1) return 'bg-yellow-100 text-yellow-700 border border-yellow-300';
+  if (rank === 2) return 'bg-zinc-100 text-zinc-600 border border-zinc-300';
+  if (rank === 3) return 'bg-orange-100 text-orange-700 border border-orange-300';
+  if (rank <= 10) return 'bg-orange-50 text-orange-600 border border-orange-200';
+  return 'bg-ink-50 text-ink-500 border border-ink-200';
+}
+
+export function getRankLabel(rank: number): string {
+  if (rank === 0) return 'Unranked';
+  return `#${rank}`;
+}
+
+export function getTierLabel(rank: number): string {
+  if (rank === 0) return 'Unranked';
+  if (rank === 1) return 'Champion';
+  if (rank <= 3) return 'Elite';
+  if (rank <= 10) return 'Pro';
+  if (rank <= 25) return 'Veteran';
+  if (rank <= 50) return 'Skilled';
+  return 'Rookie';
+}
+
+/** Returns a string alias for the tier based on rank — used by older components */
+export function getTierFromRank(rank: number): string {
+  return getTierLabel(rank);
+}
+
+export function getTierColor(rankOrTier: number | string): string {
+  const rank = typeof rankOrTier === 'string' ? parseTierToRank(rankOrTier) : rankOrTier;
+  if (rank === 0) return 'bg-ink-50 text-ink-400 border border-ink-100';
+  if (rank === 1) return 'bg-yellow-100 text-yellow-700 border border-yellow-300';
+  if (rank <= 3) return 'bg-orange-100 text-orange-700 border border-orange-300';
+  if (rank <= 10) return 'bg-orange-50 text-orange-600 border border-orange-200';
+  if (rank <= 25) return 'bg-amber-50 text-amber-600 border border-amber-200';
+  if (rank <= 50) return 'bg-ink-50 text-ink-600 border border-ink-200';
+  return 'bg-ink-50 text-ink-400 border border-ink-100';
+}
+
+function parseTierToRank(tier: string): number {
+  switch (tier) {
+    case 'Champion': return 1;
+    case 'Elite': return 2;
+    case 'Pro': return 5;
+    case 'Veteran': return 15;
+    case 'Skilled': return 30;
+    case 'Rookie': return 60;
+    default: return 0;
+  }
+}
+
+export function getDisplayRank(player: PlayerRecordView): number {
+  if (player.rankIsManual && player.manualRank !== undefined && player.manualRank !== null) {
+    return Number(player.manualRank);
+  }
+  return Number(player.rank);
+}
+
+export function getInitials(username: string): string {
+  return username.slice(0, 2).toUpperCase();
+}
+
+export function formatNumber(n: number | bigint): string {
   const num = typeof n === 'bigint' ? Number(n) : n;
-  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + 'M';
-  if (num >= 1_000) return (num / 1_000).toFixed(1) + 'K';
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
   return num.toString();
 }
 
@@ -23,64 +92,6 @@ export function formatPlaytime(hours: number): string {
   const days = Math.floor(hours / 24);
   const remaining = hours % 24;
   return `${days}d ${remaining.toFixed(0)}h`;
-}
-
-export function getRankBadgeClass(rank: bigint | number): string {
-  const r = typeof rank === 'bigint' ? Number(rank) : rank;
-  if (r === 1) return 'rank-badge-gold';
-  if (r === 2) return 'rank-badge-silver';
-  if (r === 3) return 'rank-badge-bronze';
-  return 'rank-badge-purple';
-}
-
-export function getRankLabel(rank: bigint | number): string {
-  const r = typeof rank === 'bigint' ? Number(rank) : rank;
-  if (r === 0) return 'Unranked';
-  return `#${r}`;
-}
-
-export function getTierFromRank(rank: bigint | number): string {
-  const r = typeof rank === 'bigint' ? Number(rank) : rank;
-  if (r === 0) return 'Unranked';
-  if (r <= 3) return 'Legend';
-  if (r <= 10) return 'Diamond';
-  if (r <= 25) return 'Platinum';
-  if (r <= 50) return 'Gold';
-  if (r <= 100) return 'Silver';
-  return 'Bronze';
-}
-
-export function getTierColor(tier: string): string {
-  switch (tier) {
-    case 'Legend': return 'text-yellow-400';
-    case 'Diamond': return 'text-cyan-400';
-    case 'Platinum': return 'text-purple-300';
-    case 'Gold': return 'text-yellow-500';
-    case 'Silver': return 'text-gray-300';
-    case 'Bronze': return 'text-orange-400';
-    default: return 'text-muted-foreground';
-  }
-}
-
-export function computeWeightedScore(player: PlayerRecordView): number {
-  return (
-    Number(player.totalWins) * 3 +
-    Number(player.totalKills) * 0.5 +
-    Number(player.tournamentWins) * 10 +
-    Number(player.mvpAwards) * 5 -
-    Number(player.totalLosses)
-  );
-}
-
-export function getDisplayRank(player: PlayerRecordView): number {
-  if (player.rankIsManual && player.manualRank !== undefined && player.manualRank !== null) {
-    return Number(player.manualRank);
-  }
-  return Number(player.rank);
-}
-
-export function getInitials(username: string): string {
-  return username.slice(0, 2).toUpperCase();
 }
 
 export function formatDate(timestamp: bigint): string {

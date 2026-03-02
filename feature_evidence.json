@@ -1,4 +1,58 @@
 {
   "kind": "feature_evidence_report",
-  "features": []
+  "features": [
+    {
+      "featureId": "feature-replace-the-current-hero-background-image-on-the-landing-page-landingpage-tsx-with-the-previously-generated-minecraft-style-dark-landscape-hero-image-hero-background-png-or-equivalent-from-frontend-public-assets-generated-remove-or-stop-using-the-cherry-blossom-mount-fuji-image-shown-in-the-uploaded-screenshot",
+      "featureTitle": "Replace the current hero/background image on the landing page (LandingPage.tsx) with the previously generated Minecraft-style dark landscape hero image (hero-background.png or equivalent from frontend/public/assets/generated). Remove or stop using the cherry blossom / Mount Fuji image shown in the uploaded screenshot.",
+      "files": [
+        "frontend/src/pages/LandingPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-12"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-redesign-the-entire-app-s-visual-theme-from-purple-black-to-a-white-orange-and-black-palette-replace-all-purple-accent-colors-7c3aed-a855f7-with-orange-tones-primary-f97316-accent-ea580c-replace-deep-black-backgrounds-with-clean-white-ffffff-and-light-grey-f8f8f8-surfaces-for-cards-and-page-backgrounds-use-black-0a0a0f-111-for-headers-footers-nav-bars-and-high-contrast-elements-update-glowing-highlights-badges-rank-colors-buttons-and-interactive-elements-to-use-orange-glow-instead-of-purple-apply-this-white-orange-black-palette-consistently-across-all-pages-landingpage-leaderboardpage-admindashboardpage-adminauthpage-playerauthpage-playerprofilepage-adminsettingspage-header-footer-and-all-modal-components",
+      "featureTitle": "Redesign the entire app's visual theme from purple/black to a white, orange, and black palette. Replace all purple accent colors (#7c3aed, #a855f7) with orange tones (primary: #f97316, accent: #ea580c). Replace deep black backgrounds with clean white (#ffffff) and light grey (#f8f8f8) surfaces for cards and page backgrounds. Use black (#0a0a0f, #111) for headers, footers, nav bars, and high-contrast elements. Update glowing highlights, badges, rank colors, buttons, and interactive elements to use orange glow instead of purple. Apply this white/orange/black palette consistently across all pages: LandingPage, LeaderboardPage, AdminDashboardPage, AdminAuthPage, PlayerAuthPage, PlayerProfilePage, AdminSettingsPage, Header, Footer, and all modal components.",
+      "files": [
+        "frontend/src/components/AddPlayerModal.tsx",
+        "frontend/src/components/EditPlayerModal.tsx",
+        "frontend/src/components/Footer.tsx",
+        "frontend/src/components/Header.tsx",
+        "frontend/src/components/Layout.tsx",
+        "frontend/src/components/PlayerProfileModal.tsx",
+        "frontend/src/index.css",
+        "frontend/src/lib/utils.ts",
+        "frontend/src/pages/AdminAuthPage.tsx",
+        "frontend/src/pages/AdminDashboardPage.tsx",
+        "frontend/src/pages/AdminSettingsPage.tsx",
+        "frontend/src/pages/LandingPage.tsx",
+        "frontend/src/pages/LeaderboardPage.tsx",
+        "frontend/src/pages/PlayerAuthPage.tsx",
+        "frontend/src/pages/PlayerProfilePage.tsx",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-13"
+      ],
+      "confidence": "high"
+    }
+  ]
 }

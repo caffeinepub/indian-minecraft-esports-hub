@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   createRouter,
   createRootRoute,
@@ -8,7 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from '@/components/ui/sonner';
-import { AuthProvider } from './contexts/AuthContext';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LandingPage from './pages/LandingPage';
 import AdminAuthPage from './pages/AdminAuthPage';
 import PlayerAuthPage from './pages/PlayerAuthPage';
@@ -16,18 +15,24 @@ import LeaderboardPage from './pages/LeaderboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminSettingsPage from './pages/AdminSettingsPage';
 import PlayerProfilePage from './pages/PlayerProfilePage';
-import Layout from './components/Layout';
+import Header from './components/Header';
+import Footer from './components/Footer';
 
-// Root route with layout
+const queryClient = new QueryClient();
+
+// Root route with layout inline (no children prop needed)
 const rootRoute = createRootRoute({
   component: () => (
-    <Layout>
-      <Outlet />
-    </Layout>
+    <div className="min-h-screen flex flex-col bg-white">
+      <Header />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
   ),
 });
 
-// Public routes
 const landingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -52,7 +57,6 @@ const leaderboardRoute = createRoute({
   component: LeaderboardPage,
 });
 
-// Protected routes
 const adminDashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin-dashboard',
@@ -91,20 +95,20 @@ declare module '@tanstack/react-router' {
 
 export default function App() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-      <AuthProvider>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
         <Toaster
-          theme="dark"
+          position="top-right"
           toastOptions={{
             style: {
-              background: 'oklch(0.14 0.04 285)',
-              border: '1px solid oklch(0.55 0.22 295 / 0.4)',
-              color: 'oklch(0.95 0.01 285)',
+              background: '#fff',
+              border: '1px solid #e5e7eb',
+              color: '#111',
             },
           }}
         />
-      </AuthProvider>
+      </QueryClientProvider>
     </ThemeProvider>
   );
 }

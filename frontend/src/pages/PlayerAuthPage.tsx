@@ -1,179 +1,140 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { User, Eye, EyeOff, Loader2, Lock, Sword } from 'lucide-react';
+import { User, Eye, EyeOff, Lock, Loader2, Sword } from 'lucide-react';
+import { useRegisterPlayer, useLinkPrincipalToUsername } from '../hooks/useQueries';
+import { useInternetIdentity } from '../hooks/useInternetIdentity';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useInternetIdentity } from '../hooks/useInternetIdentity';
-import { useRegisterPlayer, useLinkPrincipalToUsername } from '../hooks/useQueries';
-import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
 
 export default function PlayerAuthPage() {
   const navigate = useNavigate();
   const { login, loginStatus, identity } = useInternetIdentity();
-  const { setSession } = useAuth();
-  const registerPlayer = useRegisterPlayer();
-  const linkPrincipal = useLinkPrincipalToUsername();
+  const { mutateAsync: registerPlayer, isPending: isRegistering } = useRegisterPlayer();
+  const { mutateAsync: linkPrincipal, isPending: isLinking } = useLinkPrincipalToUsername();
 
-  const [showPassword, setShowPassword] = useState(false);
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [registerForm, setRegisterForm] = useState({ username: '', password: '', confirm: '' });
+  const [showPassLogin, setShowPassLogin] = useState(false);
+  const [showPassReg, setShowPassReg] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
-  const [loginUsername, setLoginUsername] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-
-  const [regUsername, setRegUsername] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regConfirm, setRegConfirm] = useState('');
-
-  const isLoggingIn = loginStatus === 'logging-in';
-  const isPending = registerPlayer.isPending || linkPrincipal.isPending || isLoggingIn;
+  const isAuthenticated = !!identity;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loginUsername.trim() || !loginPassword.trim()) {
+    if (!loginForm.username || !loginForm.password) {
       toast.error('Please fill in all fields');
       return;
     }
-
     try {
-      if (!identity) {
-        toast.info('Connecting to Internet Identity...');
-        login();
-        return;
-      }
-
-      await linkPrincipal.mutateAsync({ username: loginUsername, passwordHash: loginPassword });
-      setSession({ username: loginUsername, role: 'player', linkedAt: Date.now() });
-      toast.success(`Welcome back, ${loginUsername}!`);
-      navigate({ to: '/leaderboard' });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Login failed';
-      if (msg.includes('Invalid credentials') || msg.includes('Player not found')) {
-        toast.error('Invalid username or password');
-      } else {
-        toast.error(msg);
-      }
+      if (!isAuthenticated) await login();
+      await linkPrincipal({ username: loginForm.username, passwordHash: loginForm.password });
+      toast.success('Logged in successfully!');
+      navigate({ to: '/player-profile' });
+    } catch (err: any) {
+      toast.error(err?.message || 'Login failed');
     }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regUsername.trim() || !regPassword.trim() || !regConfirm.trim()) {
+    if (!registerForm.username || !registerForm.password) {
       toast.error('Please fill in all fields');
       return;
     }
-    if (regPassword !== regConfirm) {
+    if (registerForm.password !== registerForm.confirm) {
       toast.error('Passwords do not match');
       return;
     }
-    if (regPassword.length < 6) {
-      toast.error('Password must be at least 6 characters');
-      return;
-    }
-
     try {
-      if (!identity) {
-        toast.info('Connecting to Internet Identity...');
-        login();
-        return;
-      }
-
-      await registerPlayer.mutateAsync({ username: regUsername, passwordHash: regPassword });
-      setSession({ username: regUsername, role: 'player', linkedAt: Date.now() });
-      toast.success(`Account created! Welcome to IMEH, ${regUsername}!`);
-      navigate({ to: '/leaderboard' });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Registration failed';
-      if (msg.includes('already exists')) {
-        toast.error('Username already taken. Try a different one.');
-      } else {
-        toast.error(msg);
-      }
+      if (!isAuthenticated) await login();
+      await registerPlayer({ username: registerForm.username, passwordHash: registerForm.password });
+      toast.success('Account created! Welcome to IMEH!');
+      navigate({ to: '/player-profile' });
+    } catch (err: any) {
+      toast.error(err?.message || 'Registration failed');
     }
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+      <div className="absolute inset-0 bg-grid-pattern opacity-40" />
+
+      <div className="relative z-10 w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-4">
-            <Sword className="w-8 h-8 text-accent" />
+          <div className="w-16 h-16 bg-ink-950 border border-orange-500/40 rounded-sm flex items-center justify-center mx-auto mb-4 shadow-orange-sm">
+            <Sword className="w-8 h-8 text-orange-500" />
           </div>
-          <h1 className="font-orbitron font-bold text-2xl text-foreground mb-2">Player Portal</h1>
-          <p className="text-muted-foreground text-sm font-rajdhani">
-            Join the Indian Minecraft eSports Hub
-          </p>
+          <h1 className="font-display text-2xl font-bold text-ink-950">Player Portal</h1>
+          <p className="text-ink-500 text-sm mt-1">Login or create your player account</p>
         </div>
 
-        <div className="card-dark rounded-xl p-6">
+        {/* Card */}
+        <div className="bg-white border border-ink-100 rounded-sm shadow-card p-6">
           <Tabs defaultValue="login">
-            <TabsList className="w-full bg-secondary mb-6">
-              <TabsTrigger value="login" className="flex-1 font-rajdhani font-semibold">Login</TabsTrigger>
-              <TabsTrigger value="register" className="flex-1 font-rajdhani font-semibold">Register</TabsTrigger>
+            <TabsList className="w-full mb-6 bg-ink-50 border border-ink-100 rounded-sm p-1">
+              <TabsTrigger
+                value="login"
+                className="flex-1 rounded-sm text-sm font-medium data-[state=active]:bg-orange-500 data-[state=active]:text-white data-[state=active]:shadow-none text-ink-600"
+              >
+                Login
+              </TabsTrigger>
+              <TabsTrigger
+                value="register"
+                className="flex-1 rounded-sm text-sm font-medium data-[state=active]:bg-orange-500 data-[state=active]:text-white data-[state=active]:shadow-none text-ink-600"
+              >
+                Register
+              </TabsTrigger>
             </TabsList>
 
             {/* Login Tab */}
             <TabsContent value="login">
               <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="p-login-username" className="font-rajdhani font-semibold text-foreground/80">
-                    Username
-                  </Label>
+                <div>
+                  <Label className="text-ink-700 text-sm font-medium mb-1.5 block">Username</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
                     <Input
-                      id="p-login-username"
-                      value={loginUsername}
-                      onChange={e => setLoginUsername(e.target.value)}
                       placeholder="Your username"
-                      className="pl-10 bg-input border-border focus:border-accent"
-                      disabled={isPending}
+                      value={loginForm.username}
+                      onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+                      className="pl-9 border-ink-200 focus:border-orange-400 focus:ring-orange-400/20 rounded-sm"
                     />
                   </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="p-login-password" className="font-rajdhani font-semibold text-foreground/80">
-                    Password
-                  </Label>
+                <div>
+                  <Label className="text-ink-700 text-sm font-medium mb-1.5 block">Password</Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
                     <Input
-                      id="p-login-password"
-                      type={showPassword ? 'text' : 'password'}
-                      value={loginPassword}
-                      onChange={e => setLoginPassword(e.target.value)}
-                      placeholder="Password"
-                      className="pl-10 pr-10 bg-input border-border focus:border-accent"
-                      disabled={isPending}
+                      type={showPassLogin ? 'text' : 'password'}
+                      placeholder="Your password"
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                      className="pl-9 pr-10 border-ink-200 focus:border-orange-400 focus:ring-orange-400/20 rounded-sm"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      onClick={() => setShowPassLogin(!showPassLogin)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showPassLogin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
-
-                {!identity && (
-                  <div className="text-xs text-muted-foreground bg-secondary/50 rounded-lg p-3 font-rajdhani">
-                    <span className="text-accent font-semibold">Note:</span> You'll be prompted to connect via Internet Identity to authenticate securely.
-                  </div>
-                )}
-
                 <Button
                   type="submit"
-                  className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-rajdhani font-bold"
-                  disabled={isPending}
+                  disabled={isLinking || loginStatus === 'logging-in'}
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-sm shadow-orange-sm"
                 >
-                  {isPending ? (
-                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Logging in...</>
+                  {(isLinking || loginStatus === 'logging-in') ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Logging in...</>
                   ) : (
-                    <><User className="w-4 h-4 mr-2" /> Login</>
+                    <><User className="w-4 h-4 mr-2" />Login</>
                   )}
                 </Button>
               </form>
@@ -182,96 +143,80 @@ export default function PlayerAuthPage() {
             {/* Register Tab */}
             <TabsContent value="register">
               <form onSubmit={handleRegister} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="p-reg-username" className="font-rajdhani font-semibold text-foreground/80">
-                    Username
-                  </Label>
+                <div>
+                  <Label className="text-ink-700 text-sm font-medium mb-1.5 block">Username</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
                     <Input
-                      id="p-reg-username"
-                      value={regUsername}
-                      onChange={e => setRegUsername(e.target.value)}
                       placeholder="Choose a username"
-                      className="pl-10 bg-input border-border focus:border-accent"
-                      disabled={isPending}
+                      value={registerForm.username}
+                      onChange={(e) => setRegisterForm({ ...registerForm, username: e.target.value })}
+                      className="pl-9 border-ink-200 focus:border-orange-400 focus:ring-orange-400/20 rounded-sm"
                     />
                   </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="p-reg-password" className="font-rajdhani font-semibold text-foreground/80">
-                    Password
-                  </Label>
+                <div>
+                  <Label className="text-ink-700 text-sm font-medium mb-1.5 block">Password</Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
                     <Input
-                      id="p-reg-password"
-                      type={showPassword ? 'text' : 'password'}
-                      value={regPassword}
-                      onChange={e => setRegPassword(e.target.value)}
-                      placeholder="Create a password"
-                      className="pl-10 pr-10 bg-input border-border focus:border-accent"
-                      disabled={isPending}
+                      type={showPassReg ? 'text' : 'password'}
+                      placeholder="Choose a password"
+                      value={registerForm.password}
+                      onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                      className="pl-9 pr-10 border-ink-200 focus:border-orange-400 focus:ring-orange-400/20 rounded-sm"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      onClick={() => setShowPassReg(!showPassReg)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showPassReg ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="p-reg-confirm" className="font-rajdhani font-semibold text-foreground/80">
-                    Confirm Password
-                  </Label>
+                <div>
+                  <Label className="text-ink-700 text-sm font-medium mb-1.5 block">Confirm Password</Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
                     <Input
-                      id="p-reg-confirm"
-                      type={showPassword ? 'text' : 'password'}
-                      value={regConfirm}
-                      onChange={e => setRegConfirm(e.target.value)}
-                      placeholder="Confirm password"
-                      className="pl-10 bg-input border-border focus:border-accent"
-                      disabled={isPending}
+                      type={showConfirm ? 'text' : 'password'}
+                      placeholder="Confirm your password"
+                      value={registerForm.confirm}
+                      onChange={(e) => setRegisterForm({ ...registerForm, confirm: e.target.value })}
+                      className="pl-9 pr-10 border-ink-200 focus:border-orange-400 focus:ring-orange-400/20 rounded-sm"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirm(!showConfirm)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
+                    >
+                      {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
-
-                {!identity && (
-                  <div className="text-xs text-muted-foreground bg-secondary/50 rounded-lg p-3 font-rajdhani">
-                    <span className="text-accent font-semibold">Note:</span> You'll be prompted to connect via Internet Identity to authenticate securely.
-                  </div>
-                )}
-
                 <Button
                   type="submit"
-                  className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-rajdhani font-bold"
-                  disabled={isPending}
+                  disabled={isRegistering || loginStatus === 'logging-in'}
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-sm shadow-orange-sm"
                 >
-                  {isPending ? (
-                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating Account...</>
+                  {(isRegistering || loginStatus === 'logging-in') ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Creating account...</>
                   ) : (
-                    <><Sword className="w-4 h-4 mr-2" /> Create Account</>
+                    <><User className="w-4 h-4 mr-2" />Create Account</>
                   )}
                 </Button>
               </form>
             </TabsContent>
           </Tabs>
-
-          <div className="mt-4 pt-4 border-t border-border text-center">
-            <button
-              onClick={() => navigate({ to: '/' })}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors font-rajdhani"
-            >
-              ← Back to Home
-            </button>
-          </div>
         </div>
+
+        <p className="text-center text-ink-400 text-xs mt-4">
+          Admin?{' '}
+          <button onClick={() => navigate({ to: '/admin-auth' })} className="text-orange-500 hover:text-orange-600 font-medium">
+            Admin login
+          </button>
+        </p>
       </div>
     </div>
   );

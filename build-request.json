@@ -1,19 +1,65 @@
 {
   "kind": "build_request",
-  "title": "Unspecified change request — awaiting clarification",
+  "title": "Change app theme to white/orange/black and replace home screen hero image",
   "projectName": "Indian Minecraft eSports Hub",
   "priority": "normal",
-  "requirements": [],
+  "requirements": [
+    {
+      "id": "REQ-12",
+      "text": "Replace the current hero/background image on the landing page (LandingPage.tsx) with the previously generated Minecraft-style dark landscape hero image (hero-background.png or equivalent from frontend/public/assets/generated). Remove or stop using the cherry blossom / Mount Fuji image shown in the uploaded screenshot.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "Replace this image on home web screen with the previous one"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The landing page hero section displays the previously generated Minecraft-style dark landscape background image, not the cherry blossom / mountain image.",
+        "No cherry blossom or pink tree image appears anywhere on the landing/home screen."
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "text": "Redesign the entire app's visual theme from purple/black to a white, orange, and black palette. Replace all purple accent colors (#7c3aed, #a855f7) with orange tones (primary: #f97316, accent: #ea580c). Replace deep black backgrounds with clean white (#ffffff) and light grey (#f8f8f8) surfaces for cards and page backgrounds. Use black (#0a0a0f, #111) for headers, footers, nav bars, and high-contrast elements. Update glowing highlights, badges, rank colors, buttons, and interactive elements to use orange glow instead of purple. Apply this white/orange/black palette consistently across all pages: LandingPage, LeaderboardPage, AdminDashboardPage, AdminAuthPage, PlayerAuthPage, PlayerProfilePage, AdminSettingsPage, Header, Footer, and all modal components.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "change the theme of the web to white and orange and little bit of black"
+        ]
+      },
+      "acceptanceCriteria": [
+        "No purple colors remain anywhere in the UI.",
+        "Primary accent color throughout the app is orange (#f97316 / #ea580c).",
+        "Page backgrounds and card surfaces are white or light grey.",
+        "Headers, footers, and nav bars use black or near-black backgrounds.",
+        "All buttons, badges, highlights, and interactive elements use orange accents.",
+        "The theme is consistent across all pages and components.",
+        "Text remains readable with sufficient contrast against white/black backgrounds.",
+        "CSS custom properties in index.css and Tailwind config are updated to reflect the new palette."
+      ]
+    }
+  ],
   "constraints": [
-    "Do not modify any existing features or pages unless explicitly requested",
-    "Do not alter the backend data model or authentication logic without a clear instruction"
+    "Do not modify files listed in frontend.immutablePaths.",
+    "Do not change any backend logic or data models.",
+    "The previously generated Minecraft-style hero image must be used on the landing page — do not use the cherry blossom image from the uploaded screenshot."
   ],
   "nonGoals": [
-    "Rebuilding or replacing any existing feature",
-    "Changing the visual theme unless specified"
+    "Adding new app features or pages.",
+    "Changing authentication flows or admin secret code logic.",
+    "Modifying player stats or ranking logic.",
+    "Generating a completely new hero image — reuse the previously generated one."
   ],
   "imageRequirements": {
     "required": [],
-    "edits": []
+    "edits": [
+      "Recolor the existing app logo to replace purple glowing text and accents with orange glowing text and accents, keeping the Minecraft creeper face and Indian tricolor detail intact (imeh-logo.dim_256x256.png > imeh-logo-orange.dim_256x256.png)"
+    ]
   }
 }

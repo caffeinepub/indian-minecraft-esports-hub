@@ -1,9 +1,11 @@
 {
-  "frontend/src/pages/LeaderboardPage.tsx": "Full leaderboard page with search, advanced filters, sortable table, and player profile modal. Fixed by adding `Shield` to the lucide-react import.",
-  "frontend/src/components/EditPlayerModal.tsx": "Admin modal for editing all player stats across tabbed sections (combat, tournament, world, profile, rank override) with save/clear rank functionality.",
-  "frontend/src/components/AddPlayerModal.tsx": "Admin modal for adding new player records with username, password, and role selection fields.",
-  "frontend/src/pages/AdminDashboardPage.tsx": "Admin-only dashboard showing all players in a table with stats overview, search, edit/view/add actions, and modals. Fixed by replacing the invalid `title` prop on the `Crown` icon with a proper `Tooltip` component.",
+  "frontend/src/pages/LeaderboardPage.tsx": "Full leaderboard page with sortable table, search, game mode filter, top-3 podium, and player profile modal — fixed to use `useGetAllPlayers` (not the non-existent `useGetAllPlayersPublic`) and passes `open` prop to PlayerProfileModal.",
+  "frontend/src/components/EditPlayerModal.tsx": "Admin modal for editing all player stats across tabbed sections — made `open` prop optional (defaults to true) and updated to white/orange/black theme.",
+  "frontend/src/components/AddPlayerModal.tsx": "Admin modal for adding new player records — made `open` prop optional (defaults to true) and updated to white/orange/black theme.",
+  "frontend/src/pages/AdminDashboardPage.tsx": "Admin dashboard with stats overview, sortable player table, and add/edit/view modals — fixed to pass `open` prop to all three modals.",
   "frontend/src/pages/AdminSettingsPage.tsx": "Admin-only settings page for changing the global admin secret code, requiring current password confirmation before updating.",
-  "frontend/src/pages/PlayerProfilePage.tsx": "Player profile page showing all stats in read-only stat cards with editable bio, favourite game mode, and profile picture URL fields.",
-  "frontend/src/App.tsx": "Main app component with TanStack Router setup, all page routes wired, ThemeProvider, AuthProvider, and Toaster — with unused `redirect` import removed."
+  "frontend/src/pages/PlayerProfilePage.tsx": "Player profile page with editable bio/picture/game-mode fields and a full stats grid — fixed `useGetPlayer` call to pass empty string (not null) when username is unavailable, relying on the `enabled` guard in the hook.",
+  "frontend/src/App.tsx": "Main app entry with TanStack Router, inline layout (Header+Outlet+Footer in rootRoute), QueryClientProvider, ThemeProvider, and Toaster — no longer uses Layout as a children-accepting wrapper.",
+  "frontend/src/lib/utils.ts": "Utility functions for formatting, rank/tier display, and color helpers — restored all previously removed exports (getDisplayRank, getInitials, getRankLabel, getTierFromRank, formatPlaytime, formatDate, GAME_MODES) needed by components.",
+  "frontend/src/components/PlayerProfileModal.tsx": "Modal dialog showing full player stats across core, combat, tournament, and world sections — updated to use white/orange/black theme and made the `open` prop optional (defaults to true) to fix type errors."
 }

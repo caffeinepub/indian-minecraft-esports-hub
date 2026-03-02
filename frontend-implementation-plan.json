@@ -1,6 +1,118 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "No Changes Required - Maintenance Plan",
-  "requirements": []
+  "title": "Change app theme to white/orange/black and replace home screen hero image",
+  "requirements": [
+    {
+      "id": "REQ-12",
+      "summary": "Replace the landing page hero/background image with the previously generated Minecraft-style dark landscape hero image, removing the cherry blossom/Mount Fuji image",
+      "acceptanceCriteria": [
+        "The landing page hero section displays the previously generated Minecraft-style dark landscape background image, not the cherry blossom / mountain image.",
+        "No cherry blossom or pink tree image appears anywhere on the landing/home screen."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/LandingPage.tsx",
+          "operation": "modify",
+          "description": "Replace the current hero background image reference with the previously generated Minecraft-style dark landscape hero image from frontend/public/assets/generated/landing-bg.dim_1920x1080.png. Update the background styling to use this generated asset instead of any cherry blossom or Mount Fuji imagery. Ensure the hero section renders the new background correctly with proper positioning and coverage."
+        }
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "summary": "Redesign the entire app's visual theme from purple/black to a white, orange, and black palette across all pages and components",
+      "acceptanceCriteria": [
+        "No purple colors remain anywhere in the UI.",
+        "Primary accent color throughout the app is orange (#f97316 / #ea580c).",
+        "Page backgrounds and card surfaces are white or light grey.",
+        "Headers, footers, and nav bars use black or near-black backgrounds.",
+        "All buttons, badges, highlights, and interactive elements use orange accents.",
+        "The theme is consistent across all pages and components.",
+        "Text remains readable with sufficient contrast against white/black backgrounds.",
+        "CSS custom properties in index.css and Tailwind config are updated to reflect the new palette."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "modify",
+          "description": "Replace all purple accent colors (#7c3aed, #a855f7, purple OKLCH tokens) with orange tones (primary: #f97316 / OKLCH equivalent, accent: #ea580c). Change deep black backgrounds to clean white (#ffffff) and light grey (#f8f8f8) for page backgrounds and card surfaces. Update CSS custom properties for --background, --card, --primary, --accent, and glow effects to use the white/orange/black palette. Ensure --foreground and text colors provide sufficient contrast on white backgrounds. Update the :root and .dark theme tokens to align with the new color scheme. Replace purple glow utilities with orange glow effects."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Update the extended color tokens in the Tailwind config to replace all purple OKLCH values with orange equivalents. Set background colors to white/light grey, primary and accent colors to orange (#f97316, #ea580c), and ensure dark elements (headers, footers, nav) use black (#0a0a0f, #111). Update the color palette for border, input, ring, and other UI elements to match the white/orange/black theme. Verify that the extended theme colors align with the updated CSS custom properties in index.css."
+        },
+        {
+          "path": "frontend/src/pages/LandingPage.tsx",
+          "operation": "modify",
+          "description": "Update the LandingPage component to apply the new white/orange/black theme. Replace any purple accent colors in buttons, text highlights, glows, and card backgrounds with orange. Ensure the page background is white or light grey, and that navigation cards, CTAs, and interactive elements use orange accents. Update the hero section text and branding to use black or near-black for high-contrast elements. Maintain readability and visual consistency with the new color palette."
+        },
+        {
+          "path": "frontend/src/pages/LeaderboardPage.tsx",
+          "operation": "modify",
+          "description": "Update the LeaderboardPage to use white or light grey backgrounds for the page and table/card surfaces. Replace all purple accents (badges, rank indicators, highlights) with orange. Ensure headers and navigation elements use black backgrounds. Update filter and sort controls to use orange interactive states. Verify that text colors provide sufficient contrast on white backgrounds and that the table design aligns with the white/orange/black theme."
+        },
+        {
+          "path": "frontend/src/pages/AdminDashboardPage.tsx",
+          "operation": "modify",
+          "description": "Apply the white/orange/black theme to the AdminDashboardPage. Replace purple accents in buttons, badges, stats cards, and highlights with orange. Use white or light grey for page and card backgrounds. Ensure the dashboard header and any navigation elements use black backgrounds. Update aggregate stats displays and player cards to use orange accents for emphasis. Maintain readability and visual consistency across all dashboard elements."
+        },
+        {
+          "path": "frontend/src/pages/AdminAuthPage.tsx",
+          "operation": "modify",
+          "description": "Update the AdminAuthPage authentication forms to use the new white/orange/black palette. Replace purple button accents and focus states with orange. Use white or light grey for form backgrounds and input fields. Ensure tab navigation and interactive elements use orange highlights. Update any branding or header elements to use black for contrast. Verify that form validation states and error messages remain readable."
+        },
+        {
+          "path": "frontend/src/pages/PlayerAuthPage.tsx",
+          "operation": "modify",
+          "description": "Apply the white/orange/black theme to the PlayerAuthPage. Replace purple accents in form inputs, buttons, and tab navigation with orange. Use white or light grey for page and form backgrounds. Ensure headers and any navigation elements use black. Update focus states, hover effects, and interactive elements to use orange. Maintain form readability and visual consistency with the new color scheme."
+        },
+        {
+          "path": "frontend/src/pages/PlayerProfilePage.tsx",
+          "operation": "modify",
+          "description": "Update the PlayerProfilePage to use white or light grey backgrounds for the profile sections and stats cards. Replace all purple accents (badges, rank indicators, edit buttons, highlights) with orange. Ensure the page header uses black for contrast. Update the profile edit form to use orange for interactive elements and buttons. Verify that stats displays and text maintain sufficient contrast on white backgrounds."
+        },
+        {
+          "path": "frontend/src/pages/AdminSettingsPage.tsx",
+          "operation": "modify",
+          "description": "Apply the white/orange/black theme to the AdminSettingsPage. Replace purple button accents and form highlights with orange. Use white or light grey for page and form backgrounds. Ensure the settings header uses black. Update input fields, buttons, and validation states to use orange accents. Maintain readability for form labels, instructions, and error messages on white backgrounds."
+        },
+        {
+          "path": "frontend/src/components/Header.tsx",
+          "operation": "modify",
+          "description": "Update the Header component to use a black or near-black (#0a0a0f, #111) background. Replace all purple accent colors in navigation links, active states, and hover effects with orange. Update the logo to reference the recolored orange-accent version (frontend/public/assets/generated/imeh-logo-orange.dim_256x256.png once generated). Ensure navigation text remains readable with sufficient contrast against the black background. Update the user avatar dropdown menu to use white backgrounds and orange interactive states."
+        },
+        {
+          "path": "frontend/src/components/Footer.tsx",
+          "operation": "modify",
+          "description": "Update the Footer component to use a black or near-black (#0a0a0f, #111) background. Replace any purple accent colors with orange for links or highlights. Ensure footer text is white or light grey for readability against the black background. Maintain visual consistency with the overall white/orange/black theme."
+        },
+        {
+          "path": "frontend/src/components/Layout.tsx",
+          "operation": "modify",
+          "description": "Update the Layout wrapper to use white or light grey backgrounds for the main content area. Ensure the grid background pattern (if any) aligns with the white/orange/black theme. Replace any purple accent colors in layout elements with orange. Verify that the composed Header, content, and Footer sections maintain consistent theming throughout."
+        },
+        {
+          "path": "frontend/src/components/AddPlayerModal.tsx",
+          "operation": "modify",
+          "description": "Apply the white/orange/black theme to the AddPlayerModal. Replace purple button accents and form highlights with orange. Use white or light grey for modal backgrounds and input fields. Update focus states, role selection dropdowns, and password toggle buttons to use orange accents. Ensure modal headers use black or high-contrast text for readability."
+        },
+        {
+          "path": "frontend/src/components/EditPlayerModal.tsx",
+          "operation": "modify",
+          "description": "Update the EditPlayerModal to use white or light grey backgrounds for the modal and tabbed sections. Replace all purple accents (tabs, buttons, input highlights, badges) with orange. Ensure tab navigation uses orange for active states. Update the save and clear-rank buttons to use orange accents. Maintain readability across all stat input fields and form sections."
+        },
+        {
+          "path": "frontend/src/components/PlayerProfileModal.tsx",
+          "operation": "modify",
+          "description": "Apply the white/orange/black theme to the PlayerProfileModal. Replace purple rank badges, tier labels, and stat highlights with orange. Use white or light grey for modal backgrounds and stat card surfaces. Ensure the player avatar frame and profile details use orange accents. Update text colors for sufficient contrast on white backgrounds. Maintain visual consistency with the new color palette across all profile elements."
+        },
+        {
+          "path": "frontend/src/lib/utils.ts",
+          "operation": "modify",
+          "description": "Update the rank and tier color utility functions to return orange color values (#f97316, #ea580c) instead of purple. Ensure that any functions returning CSS classes or inline styles for badges, highlights, or tier labels now use the orange color palette. Verify that color-related utilities align with the white/orange/black theme defined in index.css and tailwind.config.js."
+        }
+      ]
+    }
+  ]
 }

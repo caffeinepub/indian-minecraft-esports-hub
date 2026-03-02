@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 
 interface EditPlayerModalProps {
   player: PlayerRecordView | null;
-  open: boolean;
+  open?: boolean;
   onClose: () => void;
 }
 
@@ -88,7 +88,7 @@ interface FieldProps {
 function Field({ label, id, value, onChange, type = 'text', disabled, placeholder }: FieldProps) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="font-rajdhani font-semibold text-foreground/80 text-xs">
+      <Label htmlFor={id} className="font-medium text-ink-700 text-xs uppercase tracking-wider">
         {label}
       </Label>
       <Input
@@ -98,7 +98,7 @@ function Field({ label, id, value, onChange, type = 'text', disabled, placeholde
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
         placeholder={placeholder}
-        className="bg-input border-border focus:border-primary h-8 text-sm"
+        className="border-ink-200 focus:border-orange-400 h-8 text-sm rounded-sm"
       />
     </div>
   );
@@ -115,6 +115,8 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
   }, [player]);
 
   if (!player || !form) return null;
+
+  const isOpen = open !== undefined ? open : true;
 
   const set = (key: keyof FormState) => (v: string) =>
     setForm(f => (f ? { ...f, [key]: v } : f));
@@ -175,12 +177,13 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
   const displayRank = getDisplayRank(player);
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl bg-card border-border p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
-          <DialogTitle className="font-orbitron text-xl text-foreground flex items-center gap-3">
-            <span>Edit Player:</span>
-            <span className="text-primary">{player.username}</span>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl bg-white border border-ink-100 p-0 overflow-hidden rounded-sm shadow-card-hover">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-ink-100 bg-ink-950">
+          <DialogTitle className="font-display text-xl text-white flex items-center gap-3">
+            <Crown className="w-5 h-5 text-orange-400" />
+            <span>Edit:</span>
+            <span className="text-orange-400">{player.username}</span>
             {player.rankIsManual && (
               <Badge variant="outline" className="text-yellow-400 border-yellow-400/50 text-xs">
                 Manual Rank #{displayRank}
@@ -190,24 +193,18 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh] scrollbar-thin">
-          <div className="px-6 py-4">
+          <div className="px-6 py-4 bg-gray-50">
             <Tabs defaultValue="stats">
-              <TabsList className="w-full bg-secondary mb-5">
-                <TabsTrigger value="stats" className="flex-1 font-rajdhani font-semibold text-xs">
-                  Combat Stats
-                </TabsTrigger>
-                <TabsTrigger value="tournament" className="flex-1 font-rajdhani font-semibold text-xs">
-                  Tournament
-                </TabsTrigger>
-                <TabsTrigger value="world" className="flex-1 font-rajdhani font-semibold text-xs">
-                  World
-                </TabsTrigger>
-                <TabsTrigger value="profile" className="flex-1 font-rajdhani font-semibold text-xs">
-                  Profile
-                </TabsTrigger>
-                <TabsTrigger value="rank" className="flex-1 font-rajdhani font-semibold text-xs">
-                  Rank
-                </TabsTrigger>
+              <TabsList className="w-full mb-5 bg-white border border-ink-100 rounded-sm p-1">
+                {['stats', 'tournament', 'world', 'profile', 'rank'].map((tab) => (
+                  <TabsTrigger
+                    key={tab}
+                    value={tab}
+                    className="flex-1 text-xs font-medium rounded-sm capitalize data-[state=active]:bg-orange-500 data-[state=active]:text-white data-[state=active]:shadow-none text-ink-600"
+                  >
+                    {tab === 'stats' ? 'Combat' : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                  </TabsTrigger>
+                ))}
               </TabsList>
 
               {/* Combat Stats */}
@@ -224,12 +221,12 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
                   <Field label="Current Win Streak" id="currentWinStreak" value={form.currentWinStreak} onChange={set('currentWinStreak')} type="number" />
                   <Field label="Longest Win Streak" id="longestWinStreak" value={form.longestWinStreak} onChange={set('longestWinStreak')} type="number" />
                   <div className="col-span-2 space-y-1.5">
-                    <Label className="font-rajdhani font-semibold text-foreground/80 text-xs">Most Played Game Mode</Label>
+                    <Label className="font-medium text-ink-700 text-xs uppercase tracking-wider">Most Played Game Mode</Label>
                     <Select value={form.mostPlayedGameMode} onValueChange={set('mostPlayedGameMode')}>
-                      <SelectTrigger className="bg-input border-border h-8 text-sm">
+                      <SelectTrigger className="border-ink-200 h-8 text-sm rounded-sm">
                         <SelectValue placeholder="Select mode" />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-border">
+                      <SelectContent className="bg-white border-ink-100 rounded-sm">
                         <SelectItem value="">None</SelectItem>
                         {GAME_MODES.map(m => (
                           <SelectItem key={m} value={m}>{m}</SelectItem>
@@ -269,12 +266,12 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
                     placeholder="https://..."
                   />
                   <div className="space-y-1.5">
-                    <Label className="font-rajdhani font-semibold text-foreground/80 text-xs">Favourite Game Mode</Label>
+                    <Label className="font-medium text-ink-700 text-xs uppercase tracking-wider">Favourite Game Mode</Label>
                     <Select value={form.favouriteGameMode} onValueChange={set('favouriteGameMode')}>
-                      <SelectTrigger className="bg-input border-border h-8 text-sm">
+                      <SelectTrigger className="border-ink-200 h-8 text-sm rounded-sm">
                         <SelectValue placeholder="Select mode" />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-border">
+                      <SelectContent className="bg-white border-ink-100 rounded-sm">
                         <SelectItem value="">None</SelectItem>
                         {GAME_MODES.map(m => (
                           <SelectItem key={m} value={m}>{m}</SelectItem>
@@ -283,12 +280,12 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="font-rajdhani font-semibold text-foreground/80 text-xs">Bio</Label>
+                    <Label className="font-medium text-ink-700 text-xs uppercase tracking-wider">Bio</Label>
                     <Textarea
                       value={form.bio}
                       onChange={e => set('bio')(e.target.value)}
                       placeholder="Player bio..."
-                      className="bg-input border-border focus:border-primary text-sm resize-none"
+                      className="border-ink-200 focus:border-orange-400 text-sm resize-none rounded-sm"
                       rows={4}
                     />
                   </div>
@@ -298,21 +295,20 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
               {/* Rank Override */}
               <TabsContent value="rank">
                 <div className="space-y-4">
-                  <div className="bg-secondary/30 rounded-lg p-4 text-sm font-rajdhani text-muted-foreground">
-                    <p className="mb-1">
-                      <span className="text-foreground font-semibold">Current rank:</span>{' '}
-                      {displayRank === 0 ? 'Unranked' : `#${displayRank}`}
+                  <div className="bg-orange-50 border border-orange-200 rounded-sm p-4 text-sm text-orange-700">
+                    <p className="mb-1 font-semibold">
+                      Current rank: {displayRank === 0 ? 'Unranked' : `#${displayRank}`}
                       {player.rankIsManual && (
-                        <span className="ml-2 text-yellow-400">(Manual Override)</span>
+                        <span className="ml-2 text-yellow-600">(Manual Override)</span>
                       )}
                     </p>
-                    <p>
+                    <p className="text-orange-600 text-xs">
                       Set a manual rank to override the auto-calculated position. Leave blank to use auto-rank.
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="font-rajdhani font-semibold text-foreground/80 text-xs">
+                    <Label className="font-medium text-ink-700 text-xs uppercase tracking-wider">
                       Manual Rank Override
                     </Label>
                     <div className="flex gap-2">
@@ -321,7 +317,7 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
                         value={form.manualRank}
                         onChange={e => set('manualRank')(e.target.value)}
                         placeholder="e.g. 1"
-                        className="bg-input border-border focus:border-primary h-8 text-sm"
+                        className="border-ink-200 focus:border-orange-400 h-8 text-sm rounded-sm"
                         min={1}
                       />
                       <Button
@@ -330,7 +326,7 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
                         size="sm"
                         onClick={handleClearRank}
                         disabled={!player.rankIsManual || clearManualRank.isPending}
-                        className="gap-1.5 border-border text-muted-foreground hover:text-foreground whitespace-nowrap"
+                        className="gap-1.5 border-ink-200 text-ink-600 hover:text-ink-900 whitespace-nowrap rounded-sm"
                       >
                         {clearManualRank.isPending ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -341,30 +337,26 @@ export default function EditPlayerModal({ player, open, onClose }: EditPlayerMod
                       </Button>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground font-rajdhani">
-                    <Crown className="w-3 h-3 text-yellow-400" />
-                    Manual rank takes precedence over auto-calculated rank.
-                  </div>
                 </div>
               </TabsContent>
             </Tabs>
           </div>
         </ScrollArea>
 
-        <DialogFooter className="px-6 py-4 border-t border-border gap-2">
+        <DialogFooter className="px-6 py-4 border-t border-ink-100 bg-white gap-2">
           <Button
-            variant="ghost"
+            type="button"
+            variant="outline"
             onClick={onClose}
             disabled={isPending}
-            className="font-rajdhani"
+            className="border-ink-200 text-ink-600 rounded-sm"
           >
             Cancel
           </Button>
           <Button
             onClick={handleSave}
             disabled={isPending}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-rajdhani font-bold glow-purple-sm"
+            className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-sm shadow-orange-sm"
           >
             {isPending ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</>
